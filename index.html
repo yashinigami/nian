@@ -202,7 +202,53 @@ function makeWordSearch(){
  g.addEventListener('contextmenu',e=>e.preventDefault());
  board.append(g);
 }
-function makeCrossword(){const sets={easy:{words:['CAT','ARE','TEN'],clues:['A small furry pet','A form of the verb “be”','The number after nine']},medium:{words:['BALL','AREA','LEAD','LADY'],clues:['A round object used in games','A region or space','To guide or be in front','A woman']},hard:{words:['CARE','AREA','REAR','EARN'],clues:['To look after someone','A region or space','The back part','To receive money for work']}};const data=sets[$('gameLevel').value],n=data.words.length,board=$('gameBoard');crossAnswers=data.words;board.innerHTML='<p class="note">Fill the word square: each row and each column makes a word. Across and down clues are the same set.</p>';const grid=document.createElement('div');grid.className='crossword-grid';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const inp=document.createElement('input');inp.className='cross-cell';inp.maxLength=1;inp.autocomplete='off';inp.dataset.r=r;inp.dataset.c=c;inp.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1));inp.oninput=()=>{inp.value=inp.value.replace(/[^a-z]/ig,'').slice(0,1).toUpperCase();if(inp.value){const cells=[...grid.querySelectorAll('.cross-cell')],idx=r*n+c;if(cells[idx+1]&&c<n-1)cells[idx+1].focus()}};grid.append(inp)}board.append(grid);const clues=document.createElement('div');clues.className='cross-clues';['across','down'].forEach(dir=>{const col=document.createElement('div');const h=document.createElement('strong');h.textContent=dir.toUpperCase();col.append(h);data.clues.forEach((clue,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+clue;col.append(p)});clues.append(col)});board.append(clues);const actions=document.createElement('div');actions.className='game-actions';const check=document.createElement('button');check.className='action';check.textContent='check crossword';check.onclick=()=>{let ok=true;const cells=[...grid.querySelectorAll('.cross-cell')];for(let r=0;r<n;r++){const across=cells.slice(r*n,(r+1)*n).map(x=>x.value).join('');const down=Array.from({length:n},(_,c)=>cells[c*n+r].value).join('');if(across!==data.words[r]||down!==data.words[r])ok=false}cells.forEach((x,i)=>{const r=Math.floor(i/n),c=i%n;x.style.background=x.value===data.words[r][c]?'#e5f1df':'#f8dce3'});gameMessage(ok?'Crossword complete! You solved across and down ♡':'Some squares need another look.')};actions.append(check);board.append(actions)}
+function makeCrossword(){
+ const sets={
+  easy:{words:['CAT','ARE','TEN'],clues:['A small furry pet','A form of the verb “be”','The number after nine']},
+  medium:{words:['BALL','AREA','LEAD','LADY'],clues:['A round object used in games','A region or space','To guide or be in front','A woman']},
+  hard:{words:['CARE','AREA','REAR','EARN'],clues:['To look after someone','A region or space','The back part','To receive money for work']}
+ };
+ const data=sets[$('gameLevel').value],n=data.words.length,board=$('gameBoard');
+ crossAnswers=data.words;
+ board.innerHTML='<p class="note">Fill the word square: each row and each column makes a word. Across and down clues are the same set.</p>';
+ const grid=document.createElement('div');grid.className='crossword-grid';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+  const wrap=document.createElement('div');wrap.className='cross-square';
+  if(c===0||r===0){
+   const num=document.createElement('span');num.className='cross-number';
+   num.textContent=c===0?(r===0?'1':String(r+1)):String(c+1);
+   wrap.append(num);
+  }
+  const inp=document.createElement('input');inp.className='cross-cell';inp.maxLength=1;inp.autocomplete='off';inp.dataset.r=r;inp.dataset.c=c;
+  inp.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1));
+  inp.oninput=()=>{
+   inp.value=inp.value.replace(/[^a-z]/ig,'').slice(0,1).toUpperCase();
+   if(inp.value){const cells=[...grid.querySelectorAll('.cross-cell')],idx=r*n+c;if(cells[idx+1]&&c<n-1)cells[idx+1].focus()}
+  };
+  wrap.append(inp);grid.append(wrap);
+ }
+ board.append(grid);
+ const clues=document.createElement('div');clues.className='cross-clues';
+ ['across','down'].forEach(dir=>{
+  const col=document.createElement('div'),h=document.createElement('strong');h.textContent=dir.toUpperCase();col.append(h);
+  data.clues.forEach((clue,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+clue;col.append(p)});
+  clues.append(col);
+ });
+ board.append(clues);
+ const actions=document.createElement('div');actions.className='game-actions';
+ const check=document.createElement('button');check.className='action';check.textContent='check crossword';
+ check.onclick=()=>{
+  let ok=true;const cells=[...grid.querySelectorAll('.cross-cell')];
+  for(let r=0;r<n;r++){
+   const across=cells.slice(r*n,(r+1)*n).map(x=>x.value).join('');
+   const down=Array.from({length:n},(_,c)=>cells[c*n+r].value).join('');
+   if(across!==data.words[r]||down!==data.words[r])ok=false;
+  }
+  cells.forEach((x,i)=>{const r=Math.floor(i/n),c=i%n;x.style.background=x.value===data.words[r][c]?'#e5f1df':'#f8dce3'});
+  gameMessage(ok?'Crossword complete! You solved across and down ♡':'Some squares need another look.');
+ };
+ actions.append(check);board.append(actions);
+}
 $('plant').onclick=()=>{const title=$('gardenTitle').value.trim(),body=$('gardenBody').value.trim();if(!title){alert('Give your little plant a name first.');return}const a=read('garden');a.unshift({title,body,type:$('gardenType').value,date:new Date().toLocaleDateString()});write('garden',a);$('gardenTitle').value='';$('gardenBody').value='';renderGarden()};
 function renderGarden(){$('gardenItems').innerHTML='';read('garden').forEach((it,i)=>{const d=document.createElement('article');d.className='plant';const f=document.createElement('div');f.className='flower';f.textContent=it.type;const h=document.createElement('strong');h.textContent=it.title;const p=document.createElement('p');p.textContent=it.body;p.style.cssText='font-size:12px;line-height:1.5';const sm=document.createElement('small');sm.textContent='PLANTED '+it.date;const del=document.createElement('button');del.className='soft';del.textContent='remove';del.style.marginTop='9px';del.onclick=()=>{const a=read('garden');a.splice(i,1);write('garden',a);renderGarden()};d.append(f,h,p,sm,del);$('gardenItems').append(d)})}
 </script>
