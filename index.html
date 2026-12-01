@@ -251,14 +251,14 @@ $('addTask').onclick=()=>{const val=$('taskInput').value.trim();if(!val)return;c
 function renderTasks(){$('tasks').innerHTML='';read('tasks').forEach((t,i)=>{const d=document.createElement('div');d.className='taskline';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','Mark '+t.text+' complete');cb.onchange=()=>{const a=read('tasks');if(cb.checked&&!a[i].done){const total=elapsedNow(),lap=Math.max(0,total-lastLapElapsed);a[i].done=true;a[i].lapSeconds=lap;a[i].totalSeconds=total;lastLapElapsed=total}else if(!cb.checked){a[i].done=false;a[i].lapSeconds=null;a[i].totalSeconds=null}write('tasks',a);renderTasks()};const wrap=document.createElement('span');const label=document.createElement('span');label.textContent=t.text;if(t.done)label.style.textDecoration='line-through';wrap.append(label);if(t.done&&t.lapSeconds!=null){const lap=document.createElement('small');lap.className='task-lap';lap.textContent='lap '+fmtLap(t.lapSeconds)+' · total '+fmtLap(t.totalSeconds);wrap.append(lap)}const rm=document.createElement('button');rm.className='soft';rm.textContent='×';rm.onclick=()=>{const a=read('tasks');a.splice(i,1);write('tasks',a);renderTasks()};d.append(cb,wrap,rm);$('tasks').append(d)})}renderTasks();paintBreakClock();updateBreakPanel();
 setInterval(()=>{const m=$('focusMascot');if(m&&document.getElementById('focus').classList.contains('active')){m.src=stickerFiles[Math.floor(Math.random()*stickerFiles.length)]}},11000);
 // Mini-game hub and generators
-const gameNames={sudoku:'Sudoku',wordsearch:'Word Search', '1024':'1024',flappy:'Flappy Jump'};let currentGame='sudoku',sudokuSolution=[],wordTargets=[],wordSelected=[],flappyFrame=0,flappyRunning=false,flappyKeyHandler=null;
+const gameNames={sudoku:'Sudoku',wordsearch:'Word Search', '1024':'1024',flappy:'Flappy Jump'};let currentGame='sudoku',sudokuSolution=[],wordTargets=[],wordSelected=[],flappyFrame=0,flappyRunning=false,flappyKeyHandler=null,tile1024KeyHandler=null;
 function stopFlappy(){flappyRunning=false;if(flappyFrame)cancelAnimationFrame(flappyFrame);flappyFrame=0;if(flappyKeyHandler){document.removeEventListener('keydown',flappyKeyHandler);flappyKeyHandler=null}}
 function openGameMenu(){stopFlappy();$('gameMenu').hidden=false;$('gamePlay').hidden=true}
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{stopFlappy();currentGame=b.dataset.game;$('gameMenu').hidden=true;$('gamePlay').hidden=false;$('gameTitle').textContent=gameNames[currentGame];$('gameLevel').hidden=currentGame==='flappy'||currentGame==='1024';$('newGame').textContent=currentGame==='flappy'?'restart':currentGame==='1024'?'new game':'new puzzle';makeGame()});
 $('backGames').onclick=openGameMenu;$('newGame').onclick=makeGame;$('gameLevel').onchange=makeGame;
 function gameMessage(t){$('gameMessage').textContent=t}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function makeGame(){stopFlappy();gameMessage('');if(currentGame==='sudoku')makeSudoku();if(currentGame==='wordsearch')makeWordSearch();if(currentGame==='1024')make1024();if(currentGame==='flappy')makeFlappy()}
+function makeGame(){stopFlappy();if(tile1024KeyHandler){document.removeEventListener('keydown',tile1024KeyHandler);tile1024KeyHandler=null}gameMessage('');if(currentGame==='sudoku')makeSudoku();if(currentGame==='wordsearch')makeWordSearch();if(currentGame==='1024')make1024();if(currentGame==='flappy')makeFlappy()}
 function makeSudoku(){const base=(r,c)=>(r*3+Math.floor(r/3)+c)%9,nums=shuffle([1,2,3,4,5,6,7,8,9]),rows=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x)),cols=shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(x=>g*3+x));sudokuSolution=rows.map(r=>cols.map(c=>nums[base(r,c)]));const holes={easy:32,medium:43,hard:53}[$('gameLevel').value],positions=shuffle(Array.from({length:81},(_,i)=>i)).slice(0,holes),blank=new Set(positions),board=$('gameBoard');board.innerHTML='';const grid=document.createElement('div');grid.className='sudoku-grid';sudokuSolution.flat().forEach((v,i)=>{const inp=document.createElement('input');inp.className='sudoku-cell';inp.maxLength=1;inp.inputMode='numeric';inp.setAttribute('aria-label','Row '+(Math.floor(i/9)+1)+' column '+(i%9+1));if(blank.has(i)){inp.dataset.index=i;inp.value='';inp.oninput=()=>{inp.value=inp.value.replace(/[^1-9]/g,'').slice(0,1)}}else{inp.value=v;inp.disabled=true;inp.classList.add('given')}grid.append(inp)});board.append(grid);const actions=document.createElement('div');actions.className='game-actions';const check=document.createElement('button');check.className='action';check.textContent='check answers';check.onclick=()=>{const cells=[...grid.querySelectorAll('input')];let correct=true;cells.forEach((x,i)=>{if(Number(x.value)!==sudokuSolution[Math.floor(i/9)][i%9]){correct=false;x.style.background='#f8dce3'}else x.style.background='#e5f1df'});gameMessage(correct?'Perfect! You solved it ♡':'A few squares need another look.')};actions.append(check);board.append(actions)}
 function makeWordSearch(){
  const level=$('gameLevel').value,size=level==='easy'?11:level==='medium'?12:13;
@@ -293,7 +293,7 @@ function makeWordSearch(){
   if(!dr&&!dc)return[dragStart];
   if(dr!==0&&dc!==0&&Math.abs(dr)!==Math.abs(dc))return[];
   if(level==='easy'&&dr!==0&&dc!==0)return[];
-  if(level!=='hard'&&(dr<0||dc<0))return[];
+  if(level==='easy'&&(dr<0||dc<0))return[];if(level==='medium'&&(dr<0||(dr===0&&dc<0)||(dc===0&&dr<0)))return[];
   const steps=Math.max(Math.abs(dr),Math.abs(dc)),rr=Math.sign(dr),cc=Math.sign(dc);
   return Array.from({length:steps+1},(_,k)=>(sr+rr*k)*size+(sc+cc*k));
  }
@@ -327,8 +327,8 @@ function make1024(){
   spawn();draw();if(!canMove()){over=true;gameMessage('No more moves. Try a new game ♡')}
  }
  function canMove(){if(cells.includes(0))return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const i=r*4+c;if(c<3&&cells[i]===cells[i+1]||r<3&&cells[i]===cells[i+4])return true}return false}
- function key(e){const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(map[e.key]){e.preventDefault();slide(map[e.key])}}
- document.addEventListener('keydown',key);const oldBack=$('backGames').onclick; $('backGames').onclick=()=>{document.removeEventListener('keydown',key);oldBack()};
+ tile1024KeyHandler=e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(map[e.key]&&currentGame==='1024'&&!$('gamePlay').hidden){e.preventDefault();slide(map[e.key])}};
+ document.addEventListener('keydown',tile1024KeyHandler);
  let sx=0,sy=0;grid.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});grid.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>24)slide(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});
  board.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>slide(b.dataset.dir));spawn();spawn();draw();
 }
