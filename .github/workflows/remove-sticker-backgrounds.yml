@@ -61,5 +61,6 @@ jobs:
             echo "No new transparent PNGs to commit."
           else
             git commit -m "Add transparent PNG sticker assets"
+            git pull --rebase origin main
             git push
           fi
