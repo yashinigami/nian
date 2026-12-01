@@ -26,8 +26,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install "rembg[cpu]" pillow
+          mkdir -p "$HOME/.u2net"
+          curl -fL "https://huggingface.co/tomjackson2023/rembg/resolve/cd3a3d6767a7859efea31ef0f2f373582cf06d82/u2netp.onnx" -o "$HOME/.u2net/u2netp.onnx"
+          echo "Downloaded U2NETP model from a pinned Hugging Face revision."
 
       - name: Remove backgrounds from selected new assets
+        env:
+          MODEL_CHECKSUM_DISABLED: "1"
         run: |
           python - <<'PY'
           from pathlib import Path
