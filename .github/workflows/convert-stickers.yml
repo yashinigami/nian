@@ -1,0 +1,36 @@
+name: Convert Nian stickers to transparent PNGs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/convert-stickers.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  remove-backgrounds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install background remover
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "rembg[cpu]" pillow
+
+      - name: Remove backgrounds and export transparent PNGs
+        run: python scripts/convert_stickers.py
+
+      - name: Commit converted PNGs
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Add transparent PNG sticker assets"
+          file_pattern: "*.png"
