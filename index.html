@@ -162,6 +162,29 @@ body{
 @media(max-width:850px){.game-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.tile-games{grid-column:auto;width:100%}.game-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.word-grid{width:min(100%,390px)!important;gap:2px}.word-cell{font-size:clamp(11px,3vw,16px)}}
 
+
+/* Soft organic cloud contours across the site's card-like surfaces. */
+.tile,.panel,.contact-card,.entry,.taskline,.plant,.camera,
+.booth-stage-wrap,.sticker-tray,.diary-cover-wrap,.diary-sticker-tray,
+.game-card,.games-panel,.nian-modal-card,.break-panel,.garden-preview,
+.booth-result,.garden-stage-wrap{
+  border-radius:clamp(28px,3.2vw,48px) clamp(42px,4.2vw,62px) clamp(30px,3.4vw,50px) clamp(46px,4.6vw,66px) /
+    clamp(32px,3.4vw,48px) clamp(42px,4vw,58px) clamp(34px,3.3vw,48px) clamp(40px,3.8vw,56px);
+}
+.tile{min-height:224px;padding:24px 30px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.tile .num{display:block;text-align:center;margin:0 0 8px}
+.tile .tile-sticker{width:58px;height:58px;object-fit:contain;display:block;margin:0 auto 7px}
+.tile h2{width:100%;text-align:center;margin:0 0 5px;line-height:1.12}
+.tile p{width:100%;max-width:340px;text-align:center;margin:0 auto;font-family:'Playfair Display',serif;font-style:italic;font-size:14px;line-height:1.5}
+.tile .tile-corner{display:none}
+.tile-games{width:min(100%,520px)}
+.game-card{padding:25px 18px}
+@media(max-width:650px){
+  .tile{min-height:205px;padding:22px 24px}
+  .tile .tile-sticker{width:52px;height:52px}
+  .tile h2{font-size:23px}
+  .tile p{font-size:13px}
+}
 </style>
 </head>
 <body>
