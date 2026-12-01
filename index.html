@@ -104,6 +104,47 @@ body{background-position:top center;background-size:100% auto;background-repeat:
 .intro p{color:#fff;font-weight:700;text-shadow:1px 1px 0 #6c2c42,2px 2px 0 #4a1a2c,0 3px 8px #2b0b1acc}
 @media(max-width:650px){.top .brand,.top .brand span,.top-nav button{ text-shadow:1px 1px 0 #69202c,2px 2px 0 #4f1822,0 3px 7px #21070dcc!important}}
 
+
+/* Full-bleed page wallpaper: cover the visible screen without exposing the fallback colour. */
+html{min-height:100%;background:#f7f5df}
+body{
+ min-height:100vh;
+ min-height:100svh;
+ background-size:cover!important;
+ background-position:center center!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+}
+/* BG40 fills the complete navigation/footer width and pans vertically to reveal the artwork. */
+.top,.footer{
+ background-color:transparent!important;
+ background-image:url('bg40.jpeg')!important;
+ background-size:100% auto!important;
+ background-repeat:no-repeat!important;
+ background-position:center top!important;
+ animation:roohBg40Vertical 26s ease-in-out infinite alternate!important;
+}
+@keyframes roohBg40Vertical{
+ from{background-position:center top}
+ to{background-position:center bottom}
+}
+@media(max-width:650px){
+ body{
+  background-image:url('bg22.jpeg')!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+ }
+ .top,.footer{
+  background-size:100% auto!important;
+  background-position:center top!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .top,.footer{animation:none!important;background-position:center center!important}
+}
+
 </style>
 </head>
 <body>
